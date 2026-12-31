@@ -1,61 +1,75 @@
 # Habit Tracker
 
+Трекер привычек с аккаунтами. Пользователь заводит привычки, каждый день отмечает выполненные и видит, сколько дней подряд держится.
+
 [![Maintainability](https://qlty.sh/gh/jsuahanaizghsjaka/projects/p.m.02/maintainability.svg)](https://qlty.sh/gh/jsuahanaizghsjaka/projects/p.m.02)
 
-> Бейдж — Qlty (новое название Code Climate Quality; codeclimate.com перенаправляет на qlty.sh).
+**[Открыть сайт](https://habit-tracker-7h5j.onrender.com)** · тестовый вход: `demo@mail.ru`, пароль `demo123456`
 
-Веб-приложение для отслеживания привычек. Пользователь регистрируется, заводит
-свои привычки, каждый день отмечает выполненные и видит «стрик» — сколько дней
-подряд держится. У каждого пользователя свои данные (доступ по токену).
+Сайт на бесплатном тарифе Render, поэтому первый запрос может занять до минуты.
 
-Доработка пет-проекта [Todo List App](https://github.com/dwyl/javascript-todo-list-tutorial)
-из каталога: добавлены авторизация, серверная часть с базой данных, отметки по
-дням и стрики.
+![Список привычек с сериями дней](docs/main.png)
 
-## Стек
+## Что умеет
 
-- **Frontend:** React + Vite
-- **Backend:** Node.js + Express
-- **База данных:** PostgreSQL (через Prisma ORM)
-- **Авторизация:** JWT + bcrypt
+- Регистрация и вход, у каждого пользователя свои данные.
+- Добавление и удаление привычек, отметка за сегодня.
+- Серия дней подряд. Она считается на сервере по истории отметок и не сбрасывается, пока сегодняшний день не закончился.
 
-## Запуск локально
+![Демонстрация работы](demo.gif)
 
-Нужны два терминала.
+## Технологии
 
-**1. Бэкенд:**
+| Часть | Что используется |
+|---|---|
+| Интерфейс | React, Vite |
+| Сервер | Node.js, Express |
+| База данных | PostgreSQL (Neon), Prisma |
+| Вход | JWT, пароли хранятся в виде хеша bcrypt |
+| Хостинг | Render |
+
+## API
+
+Все маршруты привычек требуют заголовок `Authorization: Bearer <токен>`.
+
+| Метод | Адрес | Что делает |
+|---|---|---|
+| POST | `/api/auth/register` | регистрация |
+| POST | `/api/auth/login` | вход |
+| GET | `/api/habits` | список привычек с сериями |
+| POST | `/api/habits` | новая привычка |
+| PATCH | `/api/habits/:id/toggle` | отметить или снять отметку за сегодня |
+| DELETE | `/api/habits/:id` | удалить привычку |
+| GET | `/api/health` | проверка, что сервер работает |
+
+## Запуск
+
+Нужны Node.js и база PostgreSQL, подойдёт бесплатная на [neon.tech](https://neon.tech).
+
+Сервер, <http://localhost:4000>:
+
 ```bash
 cd server
 npm install
-cp .env.example .env          # создать файл окружения
-# в .env вписать DATABASE_URL своей PostgreSQL (подойдёт бесплатная на neon.tech)
-npx prisma migrate dev        # создать таблицы в базе
-npm run dev                   # http://localhost:4000
+cp .env.example .env     # впишите DATABASE_URL и JWT_SECRET
+npx prisma migrate dev
+npm run dev
 ```
 
-**2. Фронтенд:**
+Сайт, <http://localhost:5173>, во втором терминале:
+
 ```bash
 cd client
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev
 ```
-
-Открыть в браузере http://localhost:5173.
-
-## Деплой
-
-- **Сайт:** https://habit-tracker-7h5j.onrender.com
-- **API:** https://habit-tracker-api-ebr5.onrender.com (проверка: [/api/health](https://habit-tracker-api-ebr5.onrender.com/api/health))
-- **База данных:** PostgreSQL (Neon, Франкфурт)
-
-**Тестовый доступ:** `demo@mail.ru` / `demo123456`
-
-> ⏳ Бесплатный тариф Render «усыпляет» сервер после 15 минут простоя —
-> первый запрос может занять 30–60 секунд. Дальше всё работает быстро.
 
 ## Структура
 
+```text
+client          React-приложение
+server/src      Express API: вход, привычки, проверка токена
+server/prisma   схема базы и миграции
 ```
-server/   — Express API, Prisma (схема БД + миграции), авторизация
-client/   — React-приложение (Vite)
-```
+
+Идея выросла из учебного [Todo List](https://github.com/dwyl/javascript-todo-list-tutorial). Я добавил сервер, базу данных, аккаунты, отметки по дням и серии.
